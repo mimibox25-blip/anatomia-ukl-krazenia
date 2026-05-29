@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Test: Anatomia Układu Krążenia i Chłonnego</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; padding: 20px; background: #f4f7f6; line-height: 1.6; }
+        .container { max-width: 800px; margin: auto; }
+        .q-card { background: white; padding: 20px; margin-bottom: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); border-left: 5px solid #2c3e50; }
+        .btn { display: block; width: 100%; padding: 12px; margin: 6px 0; border: 1px solid #ccc; cursor: pointer; border-radius: 4px; text-align: left; background: #f8f9fa; }
+        .btn:hover:not([disabled]) { background: #e0e0e0; }
+        .correct { background: #d4edda !important; border-color: #2e7d32 !important; color: #155724; font-weight: bold; }
+        .incorrect { background: #f8d7da !important; border-color: #c62828 !important; color: #721c24; }
+        .hint { margin-top: 10px; padding: 10px; background: #eef; border-radius: 4px; font-size: 0.9em; display: none; color: #2c3e50; font-style: italic; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Anatomia układu krążenia i chłonnego</h1>
+    <div id="quiz"></div>
+</div>
+
+<script>
+const quizData = [
+ { q: "Jaka jest główna funkcja układu krążenia?", a: [{t: "Transport substancji (tlen, składniki, hormony)", c: true}, {t: "Trawienie pokarmów", c: false}, {t: "Wydalanie zbędnych produktów przemiany materii z moczem", c: false}], h: "Układ krążenia działa jak autostrada dla tlenu i składników odżywczych." },
+    { q: "Z czego zbudowana jest ściana serca (miokardium)?", a: [{t: "Z poprzecznie prążkowanej tkanki mięśniowej sercowej", c: true}, {t: "Z tkanki mięśniowej gładkiej", c: false}, {t: "Z tkanki chrzęstnej", c: false}], h: "Mięsień sercowy jest unikalny: ma cechy mięśni szkieletowych i gładkich." },
+    { q: "Ile jam posiada serce ssaka?", a: [{t: "Cztery", c: true}, {t: "Dwie", c: false}, {t: "Trzy", c: false}], h: "Dwa przedsionki i dwie komory zapewniają pełne rozdzielenie krwi utlenowanej od odtlenowanej." },
+    { q: "Jak nazywamy naczynia odprowadzające krew z serca?", a: [{t: "Tętnice", c: true}, {t: "Żyły", c: false}, {t: "Naczynia włosowate", c: false}], h: "Kluczowa jest definicja: tętnica to naczynie, w którym krew płynie OD serca." },
+    { q: "Jak nazywamy naczynia doprowadzające krew do serca?", a: [{t: "Żyły", c: true}, {t: "Tętnice", c: false}, {t: "Naczynia limfatyczne", c: false}], h: "Żyły zawsze kierują krew w stronę przedsionków." },
+    { q: "Gdzie znajduje się zastawka trójdzielna?", a: [{t: "Między prawym przedsionkiem a prawą komorą", c: true}, {t: "Między lewym przedsionkiem a lewą komorą", c: false}, {t: "W aorcie", c: false}], h: "Prawa strona serca (trójdzielna) zarządza krwią odtlenowaną." },
+    { q: "Która jama serca ma najgrubszą ścianę mięśniową?", a: [{t: "Lewa komora", c: true}, {t: "Prawa komora", c: false}, {t: "Lewy przedsionek", c: false}], h: "Lewa komora musi przepompować krew przez całe ciało." },
+    { q: "Czym jest osierdzie?", a: [{t: "Workiem otaczającym serce", c: true}, {t: "Zastawką serca", c: false}, {t: "Wewnętrzną warstwą komory", c: false}], h: "Osierdzie chroni serce przed nadmiernym rozciąganiem i zmniejsza tarcie." },
+    { q: "Co to jest krążenie systemowe (duże)?", a: [{t: "Serce -> ciało -> serce", c: true}, {t: "Serce -> płuca -> serce", c: false}, {t: "Tylko obieg wewnątrz wątroby", c: false}], h: "Krążenie duże zaopatruje wszystkie narządy w tlen." },
+    { q: "Co transportują erytrocyty?", a: [{t: "Tlen", c: true}, {t: "Wodę", c: false}, {t: "Hormony trawienne", c: false}], h: "Hemoglobina w erytrocytach wiąże tlen." },
+    { q: "Jaka jest funkcja płytek krwi (trombocytów)?", a: [{t: "Inicjowanie krzepnięcia krwi", c: true}, {t: "Walka z wirusami", c: false}, {t: "Produkcja insuliny", c: false}], h: "Płytki zatykają uszkodzone naczynia (czop płytkowy)." },
+    { q: "Gdzie zachodzi wymiana gazowa między krwią a tkankami?", a: [{t: "W naczyniach włosowatych", c: true}, {t: "W aorcie", c: false}, {t: "W żyłach głównych", c: false}], h: "Ściany włosowate są tak cienkie, że gazy swobodnie przez nie przenikają." },
+    { q: "Co to jest limfa?", a: [{t: "Przesącz osocza do przestrzeni tkankowych", c: true}, {t: "Czysta krew żylna", c: false}, {t: "Sok trzustkowy", c: false}], h: "Limfa to płyn zbierający odpady z przestrzeni międzykomórkowych." },
+    { q: "Gdzie uchodzi przewód piersiowy (układ limfatyczny)?", a: [{t: "Do układu żylnego (kąt żylny)", c: true}, {t: "Do żołądka", c: false}, {t: "Do nerek", c: false}], h: "Oczyszczona limfa wraca do krwiobiegu." },
+    { q: "Jaka jest funkcja węzłów chłonnych?", a: [{t: "Filtrowanie limfy i produkcja limfocytów", c: true}, {t: "Pompowanie krwi", c: false}, {t: "Produkcja czerwonych krwinek", c: false}], h: "Węzły to 'sita' zatrzymujące drobnoustroje." },
+    { q: "Co robi śledziona?", a: [{t: "Niszczy zużyte erytrocyty", c: true}, {t: "Pompuje krew", c: false}, {t: "Wytwarza żółć", c: false}], h: "Śledziona to 'magazyn' krwi i miejsce recyklingu krwinek." },
+    { q: "Gdzie znajdują się migdałki?", a: [{t: "W gardle", c: true}, {t: "W jamie brzusznej", c: false}, {t: "Przy sercu", c: false}], h: "Stanowią barierę ochronną wlotu do układu oddechowego i pokarmowego." },
+    { q: "Co jest siłą napędową krwi w żyłach nóg?", a: [{t: "Skurcze mięśni szkieletowych", c: true}, {t: "Tylko praca serca", c: false}, {t: "Ciśnienie atmosferyczne", c: false}], h: "Mięśnie nóg ściskają żyły, pchając krew do góry (pompa mięśniowa)." },
+    { q: "Czy tętnice posiadają zastawki?", a: [{t: "Nie", c: true}, {t: "Tak, w całym przebiegu", c: false}, {t: "Tylko w aorcie", c: false}], h: "Ciśnienie krwi w tętnicach jest wystarczająco wysokie, by krew się nie cofała." },
+    { q: "Czym jest aorta?", a: [{t: "Największa tętnica organizmu", c: true}, {t: "Największa żyła", c: false}, {t: "Mięsień sercowy", c: false}], h: "Aorta wychodzi bezpośrednio z lewej komory serca." },
+    { q: "Który przedsionek odbiera krew z płuc?", a: [{t: "Lewy", c: true}, {t: "Prawy", c: false}, {t: "Żaden", c: false}], h: "Płuca natleniają krew, która wraca do serca żyłami płucnymi." },
+    { q: "Co to jest krew utlenowana?", a: [{t: "Krew bogata w tlen", c: true}, {t: "Krew z dużą ilością dwutlenku węgla", c: false}, {t: "Krew bez płytek", c: false}], h: "Taka krew ma jasnoczerwony kolor." },
+    { q: "Co to jest krew żylna (w znaczeniu fizjologicznym)?", a: [{t: "Krew z przewagą dwutlenku węgla", c: true}, {t: "Krew bez żadnego tlenu", c: false}, {t: "Krew limfatyczna", c: false}], h: "Jest ciemnoczerwona (prawie bordowa)." },
+    { q: "Jak nazywamy tętnice zaopatrujące serce?", a: [{t: "Wieńcowe", c: true}, {t: "Płucne", c: false}, {t: "Szyjne", c: false}], h: "Mimo wypełnienia serca krwią, musi ono być odżywione przez naczynia na zewnątrz." },
+    { q: "Co to jest żyła wrotna?", a: [{t: "Żyła doprowadzająca krew do wątroby", c: true}, {t: "Tętnica wątrobowa", c: false}, {t: "Żyła główna", c: false}], h: "Zbiera krew z przewodu pokarmowego, niosąc składniki do przetworzenia w wątrobie." },
+    { q: "Gdzie powstają krwinki (hematopoeza)?", a: [{t: "W szpiku kostnym", c: true}, {t: "W płucach", c: false}, {t: "W nerkach", c: false}], h: "Szpik to 'fabryka' krwi." },
+    { q: "Co to jest osocze?", a: [{t: "Płynna część krwi", c: true}, {t: "Skrzepnięta krew", c: false}, {t: "Rodzaj limfy", c: false}], h: "Osocze to woda z rozpuszczonymi białkami, cukrami i jonami." },
+    { q: "Jaka warstwa serca jest jego mięśniem?", a: [{t: "Miokardium", c: true}, {t: "Osierdzie", c: false}, {t: "Endokardium", c: false}], h: "Miokardium to warstwa odpowiedzialna za skurcz." },
+    { q: "Ile płatków ma zastawka aortalna?", a: [{t: "Trzy", c: true}, {t: "Dwa", c: false}, {t: "Cztery", c: false}], h: "Jest to zastawka półksiężycowata." },
+    { q: "Co to są struny ścięgniste?", a: [{t: "Mocują zastawki do mięśni brodawkowatych", c: true}, {t: "Są naczyniami", c: false}, {t: "To nerwy serca", c: false}], h: "Zapobiegają wypadnięciu zastawek w stronę przedsionków podczas skurczu." },
+{ q: "Co to jest miażdżyca?", a: [{t: "Choroba tętnic (odkładanie cholesterolu)", c: true}, {t: "Zapalenie żył", c: false}, {t: "Wada zastawek", c: false}], h: "Prowadzi do zwężenia naczyń i problemów z przepływem krwi." },
+    { q: "Co to jest zawał mięśnia sercowego?", a: [{t: "Martwica fragmentu serca wskutek niedokrwienia", c: true}, {t: "Zatrucie krwią", c: false}, {t: "Pęknięcie tętnicy", c: false}], h: "Wynika z zablokowania przepływu krwi w tętnicy wieńcowej." },
+    { q: "Czym jest układ zamknięty?", a: [{t: "Krwiobiegiem, gdzie krew nie wypływa z naczyń", c: true}, {t: "Układem limfatycznym", c: false}, {t: "Budową serca", c: false}], h: "Wymiana substancji z tkankami zachodzi przez ściany naczyń." },
+    { q: "Co to jest krew tętnicza?", a: [{t: "Krew utlenowana", c: true}, {t: "Krew odtlenowana", c: false}, {t: "Limfa", c: false}], h: "Wyjątkiem są tętnice płucne, które niosą krew odtlenowaną." },
+    { q: "Co to jest grasica?", a: [{t: "Narząd limfatyczny (dojrzewanie limfocytów T)", c: true}, {t: "Tętnica szyjna", c: false}, {t: "Część płuc", c: false}], h: "Bardzo aktywna u dzieci, z wiekiem zanika (zanik tłuszczowy)." },
+    { q: "Co transportują naczynia chłonne w jelitach?", a: [{t: "Wchłonięte tłuszcze", c: true}, {t: "Wodę i cukry", c: false}, {t: "Krwinki czerwone", c: false}], h: "Tłuszcze są zbyt duże, by trafić bezpośrednio do żył, więc wchodzą do limfy." },
+    { q: "Co to jest obrzęk?", a: [{t: "Nagromadzenie płynu w przestrzeniach międzykomórkowych", c: true}, {t: "Zatkanie tętnicy", c: false}, {t: "Pęknięcie serca", c: false}], h: "Często wynika z niewydolności układu chłonnego lub żylnego." },
+    { q: "Co to są anastomozy?", a: [{t: "Połączenia między naczyniami krwionośnymi", c: true}, {t: "Rodzaj zastawek", c: false}, {t: "Węzły chłonne", c: false}], h: "Zapewniają alternatywną drogę przepływu krwi (krążenie oboczne)." },
+    { q: "Co to jest tętno?", a: [{t: "Fala uderzeniowa ścian tętnic wywołana skurczem serca", c: true}, {t: "Przepływ krwi w żyłach", c: false}, {t: "Praca zastawek", c: false}], h: "Tętno odczuwamy tam, gdzie tętnica przebiega płytko pod skórą." },
+    { q: "Czy żyły mają wyższe ciśnienie niż tętnice?", a: [{t: "Nie", c: true}, {t: "Tak", c: false}, {t: "Są równe", c: false}], h: "W żyłach ciśnienie jest bardzo niskie, dlatego potrzebne są zastawki." },
+    { q: "Co to jest pień ramienno-głowowy?", a: [{t: "Gałąź łuku aorty", c: true}, {t: "Żyła główna", c: false}, {t: "Naczynie chłonne", c: false}], h: "Dzieli się na tętnicę szyjną i podobojczykową." },
+    { q: "Co to jest anemia?", a: [{t: "Zbyt mała liczba erytrocytów/hemoglobiny", c: true}, {t: "Zbyt wysokie tętno", c: false}, {t: "Choroba zastawek", c: false}], h: "Skutkuje niedotlenieniem tkanek." },
+    { q: "Gdzie zachodzi filtracja limfy?", a: [{t: "W węzłach chłonnych", c: true}, {t: "W sercu", c: false}, {t: "W aorcie", c: false}], h: "Węzły chłonne to strażnicy odporności." },
+    { q: "Jaką krew zawiera lewa połowa serca?", a: [{t: "Utlenowaną", c: true}, {t: "Odtlenowaną", c: false}, {t: "Limfę", c: false}], h: "Lewa strona pompuje krew do całego ciała." },
+    { q: "Jaką krew zawiera prawa połowa serca?", a: [{t: "Odtlenowaną", c: true}, {t: "Utlenowaną", c: false}, {t: "Mieszaną", c: false}], h: "Prawa strona pompuje krew do płuc." },
+    { q: "Co to jest wstawka (w mięśniu sercowym)?", a: [{t: "Miejsce połączenia komórek sercowych", c: true}, {t: "Rodzaj zastawek", c: false}, {t: "Tętnica", c: false}], h: "Wstawki umożliwiają błyskawiczne przewodzenie impulsu w sercu." },
+    { q: "Czym są naczynia włosowate (włośniczki)?", a: [{t: "Najcieńsze naczynia, gdzie zachodzi wymiana", c: true}, {t: "Tętnice główne", c: false}, {t: "Żyły", c: false}], h: "Mają ścianę o grubości jednej komórki." },
+    { q: "Co to jest ciśnienie skurczowe?", a: [{t: "Ciśnienie podczas pracy komór serca", c: true}, {t: "Ciśnienie w spoczynku", c: false}, {t: "Ciśnienie w żyłach", c: false}], h: "To wyższa wartość pomiaru ciśnienia." },
+    { q: "Co to jest ciśnienie rozkurczowe?", a: [{t: "Ciśnienie podczas napełniania komór", c: true}, {t: "Ciśnienie podczas skurczu", c: false}, {t: "Ciśnienie w tętnicy płucnej", c: false}], h: "To niższa wartość pomiaru ciśnienia." },
+    { q: "Co to jest zbiornik mleczu?", a: [{t: "Początek przewodu piersiowego (limfa)", c: true}, {t: "Miejsce produkcji białych krwinek", c: false}, {t: "Zastawka serca", c: false}], h: "Tu zbiegają się naczynia chłonne z jamy brzusznej." },
+    { q: "Czy serce posiada własny układ przewodzący?", a: [{t: "Tak", c: true}, {t: "Nie", c: false}, {t: "Tylko w okresie płodowym", c: false}], h: "Serce posiada węzeł zatokowo-przedsionkowy (naturalny rozrusznik)." },
+    { q: "Czym jest hemoglobina?", a: [{t: "Białkiem transportującym tlen", c: true}, {t: "Rodzajem tłuszczu", c: false}, {t: "Hormonem", c: false}], h: "Zawiera żelazo, które wiąże cząsteczki tlenu." },
+    { q: "Co oznacza 'krzepnięcie krwi'?", a: [{t: "Zmianę krwi z płynnej w skrzep", c: true}, {t: "Szybszy przepływ krwi", c: false}, {t: "Wytwarzanie limfy", c: false}], h: "To mechanizm obronny przed utratą krwi." },
+    { q: "Co to są naczynia krwionośne typu zatokowego?", a: [{t: "Włośniczki o bardzo szerokim świetle", c: true}, {t: "Główne tętnice", c: false}, {t: "Żyły nóg", c: false}], h: "Występują m.in. w wątrobie i śledzionie." },
+    { q: "Co to jest układ wrotny?", a: [{t: "Dwa łącza kapilarne połączone żyłą", c: true}, {t: "Połączenie tętnic", c: false}, {t: "Układ zastawek", c: false}], h: "Krew z jelit przechodzi przez wątrobę, zanim trafi do serca." },
+    { q: "Co to jest epikardium?", a: [{t: "Zewnętrzna błona serca", c: true}, {t: "Mięsień serca", c: false}, {t: "Zastawka", c: false}], h: "To warstwa trzewna osierdzia." },
+    { q: "Co to jest endokardium?", a: [{t: "Wewnętrzna wyściółka serca", c: true}, {t: "Zewnętrzna warstwa", c: false}, {t: "Tętnica", c: false}], h: "Endokardium wyściela wszystkie jamy serca." },
+    { q: "Gdzie jest największy opór naczyniowy?", a: [{t: "W tętniczkach", c: true}, {t: "W aorcie", c: false}, {t: "W żyłach", c: false}], h: "Tętniczki regulują ciśnienie krwi w organizmie." },
+    { q: "Co to jest przepływ laminarny?", a: [{t: "Płynny, uporządkowany ruch krwi", c: true}, {t: "Zaburzony ruch", c: false}, {t: "brak ruchu", c: false}], h: "Występuje w zdrowych naczyniach przy normalnej prędkości." },
+    { q: "Czy śledziona jest niezbędna do życia?", a: [{t: "Nie", c: true}, {t: "Tak", c: false}, {t: "Tylko u dzieci", c: false}], h: "Jej funkcje przejmuje wątroba i węzły chłonne." },
+    { q: "Co to jest krew tętnicza?", a: [{t: "Krew utlenowana (oprócz płucnej)", c: true}, {t: "Krew żylna", c: false}, {t: "Mieszanka", c: false}], h: "Tętnice płucne są jedynymi tętnicami z krwią odtlenowaną." },
+{ q: "Co to jest wylew krwi?", a: [{t: "Krwawienie do tkanek", c: true}, {t: "Przetoczenie krwi", c: false}, {t: "Pęknięcie zastawki", c: false}], h: "Wylew to uszkodzenie ściany naczynia i wyciek krwi do przestrzeni pozanaczyniowej." },
+    { q: "Co to są żyły przeszywające?", a: [{t: "Łączą żyły powierzchniowe z głębokimi", c: true}, {t: "Tętnice serca", c: false}, {t: "Węzły chłonne", c: false}], h: "Są kluczowe dla prawidłowego powrotu krwi z nóg." },
+    { q: "Czy serce posiada szkielet włóknisty?", a: [{t: "Tak", c: true}, {t: "Nie", c: false}, {t: "Tylko w wieku starczym", c: false}], h: "To tkanka łączna, która oddziela przedsionki od komór i jest punktem zaczepienia dla zastawek." },
+    { q: "Co to jest krezka?", a: [{t: "Błona mocująca jelita, w której biegną naczynia", c: true}, {t: "Tętnica płucna", c: false}, {t: "Serce", c: false}], h: "Krezka to droga dla naczyń krwionośnych i limfatycznych do jelit." },
+    { q: "Co to jest chłonka (limfa)?", a: [{t: "Płyn tkankowy w naczyniach chłonnych", c: true}, {t: "Krew tętnicza", c: false}, {t: "Mocz", c: false}], h: "Limfa zawiera limfocyty i tłuszcze z jelit." },
+    { q: "Czy żyły mają więcej mięśni niż tętnice?", a: [{t: "Nie", c: true}, {t: "Tak", c: false}, {t: "Tyle samo", c: false}], h: "Tętnice mają znacznie grubsze warstwy mięśniowe, aby wytrzymać ciśnienie." },
+    { q: "Co to są zatoki żylne?", a: [{t: "Bardzo szerokie żyły o cienkich ścianach", c: true}, {t: "Tętnice wieńcowe", c: false}, {t: "Węzły chłonne", c: false}], h: "Występują np. w oponach mózgowych." },
+    { q: "Co transportują erytrocyty?", a: [{t: "Tlen i częściowo CO2", c: true}, {t: "Tylko wodę", c: false}, {t: "Hormony", c: false}], h: "Są głównym nośnikiem gazów oddechowych." },
+    { q: "Co to jest bradykardia?", a: [{t: "Wolna praca serca", c: true}, {t: "Szybka praca serca", c: false}, {t: "Nieregularna praca", c: false}], h: "To tętno poniżej normy spoczynkowej." },
+    { q: "Co to jest tachykardia?", a: [{t: "Szybka praca serca", c: true}, {t: "Wolna praca serca", c: false}, {t: "Ból serca", c: false}], h: "To tętno powyżej normy spoczynkowej." },
+    { q: "Gdzie są węzły chłonne?", a: [{t: "Wzdłuż przebiegu naczyń limfatycznych", c: true}, {t: "Tylko w sercu", c: false}, {t: "W płucach", c: false}], h: "Tworzą swoistą sieć filtracyjną w całym ciele." },
+    { q: "Co to jest surowica krwi?", a: [{t: "Osocze pozbawione czynników krzepnięcia", c: true}, {t: "Czysta krew", c: false}, {t: "Limfa", c: false}], h: "Powstaje po wykrzepieniu krwi." },
+    { q: "Co to są naczynia włosowate ciągłe?", a: [{t: "Naczynia z pełną ścianą (np. w mózgu)", c: true}, {t: "Naczynia z otworami", c: false}, {t: "Żyły", c: false}], h: "Tworzą np. barierę krew-mózg." },
+    { q: "Czy krew krąży w jedną stronę?", a: [{t: "Tak", c: true}, {t: "Nie", c: false}, {t: "To zależy od tętnicy", c: false}], h: "Zastawki w sercu i żyłach wymuszają jednokierunkowość." },
+    { q: "Co to jest śródpiersie?", a: [{t: "Przestrzeń między płucami, gdzie jest serce", c: true}, {t: "Warstwa osierdzia", c: false}, {t: "Tętnica", c: false}], h: "To centralna część klatki piersiowej." },
+    { q: "Co to jest tętnica udowa?", a: [{t: "Tętnica zaopatrująca nogę", c: true}, {t: "Tętnica w mózgu", c: false}, {t: "Żyła główna", c: false}], h: "Jest główną tętnicą kończyny dolnej." },
+    { q: "Co to jest żyła główna?", a: [{t: "Największa żyła doprowadzająca krew do serca", c: true}, {t: "Tętnica", c: false}, {t: "Naczynie chłonne", c: false}], h: "Mamy żyłę główną górną i dolną." },
+    { q: "Czym są limfocyty?", a: [{t: "Typ białych krwinek odpowiedzialnych za odporność", c: true}, {t: "Typ czerwonych krwinek", c: false}, {t: "Rodzaj zastawek", c: false}], h: "Są głównymi komórkami układu chłonnego." },
+    { q: "Jaki narząd produkuje większość białek osocza?", a: [{t: "Wątroba", c: true}, {t: "Serce", c: false}, {t: "Śledziona", c: false}], h: "Wątroba syntetyzuje np. albuminy." },
+    { q: "Czy naczynia limfatyczne mają zastawki?", a: [{t: "Tak", c: true}, {t: "Nie", c: false}, {t: "Tylko u dzieci", c: false}], h: "Podobnie jak żyły, limfa wymaga zastawek do ruchu w górę ciała." },
+    { q: "Co oznacza pojęcie 'perfuzja'?", a: [{t: "Przepływ krwi przez tkankę", c: true}, {t: "Produkcja limfy", c: false}, {t: "Ból serca", c: false}], h: "Dobra perfuzja oznacza dobre ukrwienie narządu." },
+    { q: "Co to jest ischemia?", a: [{t: "Niedokrwienie tkanki", c: true}, {t: "Stan zapalny żył", c: false}, {t: "Powiększenie serca", c: false}], h: "Skutkuje niedotlenieniem i niedożywieniem komórek." },
+    { q: "Co to jest żylak?", a: [{t: "Trwale rozszerzona żyła", c: true}, {t: "Rodzaj tętnicy", c: false}, {t: "Powiększony węzeł chłonny", c: false}], h: "Powstaje przez niewydolność zastawek żylnych." },
+    { q: "Czym jest hemoliza?", a: [{t: "Rozpad krwinek czerwonych", c: true}, {t: "Wytwarzanie limfy", c: false}, {t: "Skurcz tętnicy", c: false}], h: "Prowadzi do uwalniania hemoglobiny do osocza." },
+    { q: "Jak nazywamy najmniejsze tętnice?", a: [{t: "Tętniczki", c: true}, {t: "Żyły", c: false}, {t: "Włośniczki", c: false}], h: "To one regulują opór naczyniowy." },
+    { q: "Co to jest pień płucny?", a: [{t: "Naczynie wychodzące z prawej komory", c: true}, {t: "Żyła główna", c: false}, {t: "Część aorty", c: false}], h: "Prowadzi krew odtlenowaną do płuc." },
+    { q: "Co to jest zastawka mitralna?", a: [{t: "Inna nazwa zastawki dwudzielnej", c: true}, {t: "Zastawka w żyle", c: false}, {t: "Tętnica", c: false}], h: "Znajduje się po lewej stronie serca." },
+    { q: "Co to jest serce sportowca?", a: [{t: "Fizjologiczne powiększenie serca", c: true}, {t: "Choroba zastawek", c: false}, {t: "Wada wrodzona", c: false}], h: "To przystosowanie mięśnia do intensywnego wysiłku." },
+    { q: "Gdzie są zlokalizowane zastawki półksiężycowate?", a: [{t: "W aorcie i tętnicy płucnej", c: true}, {t: "Między przedsionkami a komorami", c: false}, {t: "W żyłach", c: false}], h: "Zapobiegają cofaniu się krwi z tętnic do komór." },
+    { q: "Jaki pierwiastek jest kluczowy dla hemoglobiny?", a: [{t: "Żelazo", c: true}, {t: "Wapń", c: false}, {t: "Sód", c: false}], h: "Żelazo bezpośrednio wiąże cząsteczki tlenu." },
+    { q: "Co to jest mikrokrążenie?", a: [{t: "Krążenie w tętniczkach, włośniczkach i żyłkach", c: true}, {t: "Tylko w sercu", c: false}, {t: "Obieg krwi w płucach", c: false}], h: "To tam zachodzi realna wymiana substancji." },
+{ q: "Co to jest hipotonia (niedociśnienie)?", a: [{t: "Ciśnienie krwi poniżej 90/60 mmHg", c: true}, {t: "Ciśnienie krwi powyżej 140/90 mmHg", c: false}, {t: "Brak ciśnienia w żyłach", c: false}], h: "Hipotonia często objawia się zawrotami głowy i osłabieniem." },
+    { q: "Co jest główną przyczyną hipotonii ortostatycznej?", a: [{t: "Nagła zmiana pozycji z leżącej na stojącą", c: true}, {t: "Nadmiar soli w diecie", c: false}, {t: "Wysoka aktywność fizyczna", c: false}], h: "Grawitacja powoduje odpływ krwi do nóg, co przy zmianie pozycji obniża ciśnienie w głowie." },
+    { q: "Która struktura dostarcza krew utlenowaną do lewego przedsionka?", a: [{t: "Żyły płucne", c: true}, {t: "Żyła główna górna", c: false}, {t: "Tętnica płucna", c: false}], h: "Płuca natleniają krew, która wraca do serca żyłami płucnymi." },
+    { q: "Gdzie znajduje się zastawka trójdzielna?", a: [{t: "Między prawym przedsionkiem a prawą komorą", c: true}, {t: "Między lewym przedsionkiem a lewą komorą", c: false}, {t: "W aorcie", c: false}], h: "Prawa strona serca (trójdzielna) zarządza krwią odtlenowaną." },
+    { q: "Które naczynie doprowadza krew odtlenowaną z serca do płuc?", a: [{t: "Tętnica płucna", c: true}, {t: "Żyła płucna", c: false}, {t: "Aorta", c: false}], h: "Wszelkie naczynia wychodzące z serca do narządów to tętnice, nawet te z krwią żylną." },
+    { q: "Jaka struktura oddziela przedsionki od komór?", a: [{t: "Zastawki przedsionkowo-komorowe", c: true}, {t: "Przegroda międzykomorowa", c: false}, {t: "Osierdzie", c: false}], h: "Zastawki te zapobiegają cofaniu się krwi do przedsionków." },
+    { q: "Co przewodzi impuls elektryczny z przedsionków do komór?", a: [{t: "Węzeł przedsionkowo-komorowy (AV)", c: true}, {t: "Węzeł zatokowo-przedsionkowy", c: false}, {t: "Włókna Purkinjego", c: false}], h: "Węzeł AV pełni funkcję 'bramki' przekazującej sygnał dalej." },
+    { q: "Czy wszystkie żyły prowadzą krew odtlenowaną?", a: [{t: "Fałsz (żyły płucne prowadzą utlenowaną)", c: true}, {t: "Prawda", c: false}], h: "To częsty błąd – żyły płucne są wyjątkiem." },
+    { q: "Czy tętnice mają cieńsze ściany niż żyły?", a: [{t: "Fałsz (tętnice mają grubsze)", c: true}, {t: "Prawda", c: false}], h: "Tętnice muszą wytrzymać wysokie ciśnienie krwi z serca." },
+    { q: "Która z wymienionych tętnic jest bezpośrednią gałęzią łuku aorty?", a: [{t: "Tętnica podobojczykowa lewa", c: true}, {t: "Tętnica wieńcowa", c: false}, {t: "Tętnica szyjna zewnętrzna", c: false}], h: "Łuk aorty oddaje pień ramienno-głowowy, t. szyjną wspólną lewą i t. podobojczykową lewą." },
+{ q: "Jaka jest główna rola układu bodźcotwórczego serca?", a: [{t: "Generowanie i przewodzenie impulsów do skurczu", c: true}, {t: "Tłoczenie krwi do płuc", c: false}, {t: "Wymiana gazowa w płucach", c: false}], h: "Układ ten (np. węzeł zatokowy) zapewnia rytmiczną pracę serca." },
+    { q: "Który element jest głównym 'rozrusznikiem' serca?", a: [{t: "Węzeł zatokowo-przedsionkowy", c: true}, {t: "Pęczek Hisa", c: false}, {t: "Mięsień komory", c: false}], h: "To w nim powstaje pierwotny impuls elektryczny." },
+    { q: "Czym jest ciśnienie krwi?", a: [{t: "Siła, z jaką krew napiera na ściany tętnic", c: true}, {t: "Prędkość przepływu limfy", c: false}, {t: "Objętość serca", c: false}], h: "Prawidłowe ciśnienie spoczynkowe to zazwyczaj ok. 120/80 mmHg." },
+    { q: "Co jest bezpośrednim skutkiem niedokrwienia mięśnia sercowego?", a: [{t: "Martwica komórek mięśniowych (zawał)", c: true}, {t: "Wzrost ciśnienia w żyłach", c: false}, {t: "Zwiększenie objętości krwi", c: false}], h: "Brak tlenu prowadzi do śmierci komórek, co nazywamy zawałem." },
+    { q: "Co dzieje się z krwią w krążeniu dużym (systemowym)?", a: [{t: "Jest transportowana z lewej komory do całego ciała", c: true}, {t: "Jest transportowana z prawej komory do płuc", c: false}, {t: "Przepływa tylko przez serce", c: false}], h: "Dostarcza tlen i substancje odżywcze do wszystkich narządów." }
+
+];
+
+const quizDiv = document.getElementById('quiz');
+
+quizData.forEach((d, i) => {
+    let div = document.createElement('div');
+    div.className = 'q-card';
+    div.innerHTML = `<p><strong>Pytanie ${i + 1}:</strong> ${d.q}</p>`;
+    
+    let hintDiv = document.createElement('div');
+    hintDiv.className = 'hint';
+    hintDiv.innerText = "Wyjaśnienie: " + d.h;
+    
+    d.a.forEach(a => {
+        let btn = document.createElement('button');
+        btn.className = 'btn';
+        btn.innerText = a.t;
+        btn.onclick = () => {
+            btn.className = a.c ? 'btn correct' : 'btn incorrect';
+            [...div.querySelectorAll('.btn')].forEach(b => b.disabled = true);
+            hintDiv.style.display = 'block';
+        };
+        div.appendChild(btn);
+    });
+    div.appendChild(hintDiv);
+    quizDiv.appendChild(div);
+});
+</script>
+</body>
+</html>
